@@ -1,1 +1,1 @@
-export * from "@adgate/tailwind-config/tailwind.config";
+export { default } from "@adgate/tailwind-config/tailwind.config";

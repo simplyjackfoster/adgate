@@ -1,5 +1,4 @@
 // Export all UI tokens
-import "./tokens/design-tokens.css";
 
 // Export utility functions
 export * from "./lib/utils";

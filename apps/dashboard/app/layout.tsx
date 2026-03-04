@@ -2,11 +2,8 @@
 
 import "./globals.css";
 import * as React from "react";
-import { Inter } from "next/font/google";
 import { NavigationSidebar } from "@adgate/ui";
 import { LayoutDashboard, BarChart3, QrCode, DollarSign, Settings } from "lucide-react";
-
-const inter = Inter({ subsets: ["latin"] });
 
 export default function RootLayout({
     children,
@@ -42,7 +39,7 @@ export default function RootLayout({
 
     return (
         <html lang="en">
-            <body className={inter.className}>
+            <body className="font-sans antialiased text-gray-900 bg-gray-50">
                 <div className="min-h-screen bg-gray-50">
                     <NavigationSidebar
                         sections={sidebarSections}
