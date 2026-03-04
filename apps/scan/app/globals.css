@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "@adgate/ui/src/tokens/design-tokens.css";
+
+body {
+    background-color: var(--color-gray-50);
+    color: var(--color-gray-900);
+}
