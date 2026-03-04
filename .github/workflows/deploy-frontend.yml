@@ -1,0 +1,40 @@
+name: Deploy Frontend
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: pnpm/action-setup@v2
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 18
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build:frontend
+
+      # Scan App → scan.adgate.io
+      - name: Deploy Scan App
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: arn:aws:iam::ACCOUNT:role/GitHubActionsRole
+          aws-region: us-east-1
+      - run: |
+          aws s3 sync dist/apps/scan s3://adgate-scan --delete
+          aws cloudfront create-invalidation --distribution-id ${{ secrets.CF_DIST_SCAN }} --paths "/*"
+
+      # Dashboard → dashboard.adgate.io
+      - name: Deploy Dashboard
+        run: |
+          aws s3 sync dist/apps/dashboard s3://adgate-dashboard --delete
+          aws cloudfront create-invalidation --distribution-id ${{ secrets.CF_DIST_DASHBOARD }} --paths "/*"
+
+      # Advertise → advertise.adgate.io
+      - name: Deploy Advertiser Portal
+        run: |
+          aws s3 sync dist/apps/advertise s3://adgate-advertise --delete
+          aws cloudfront create-invalidation --distribution-id ${{ secrets.CF_DIST_ADVERTISE }} --paths "/*"

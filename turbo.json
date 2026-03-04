@@ -1,0 +1,54 @@
+{
+    "$schema": "https://turbo.build/schema.json",
+    "globalDependencies": [
+        "**/.env.local",
+        ".env"
+    ],
+    "pipeline": {
+        "lint": {
+            "outputs": []
+        },
+        "type-check": {
+            "outputs": []
+        },
+        "build": {
+            "outputs": [
+                "dist/**",
+                "next/**"
+            ],
+            "dependsOn": [
+                "^build"
+            ]
+        },
+        "test": {
+            "outputs": [
+                "coverage/**"
+            ],
+            "dependsOn": [
+                "^build"
+            ]
+        },
+        "dev": {
+            "cache": false,
+            "interactive": true
+        },
+        "build:frontend": {
+            "outputs": [
+                "dist/apps/**"
+            ],
+            "dependsOn": [
+                "packages/ui#build",
+                "packages/auth#build",
+                "packages/api-client#build"
+            ]
+        },
+        "build:backend": {
+            "outputs": [
+                "dist/**"
+            ],
+            "dependsOn": [
+                "packages/types#build"
+            ]
+        }
+    }
+}

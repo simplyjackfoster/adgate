@@ -1,0 +1,35 @@
+{
+    "compilerOptions": {
+        "target": "ES2020",
+        "lib": [
+            "ES2020",
+            "DOM",
+            "DOM.Iterable"
+        ],
+        "jsx": "react-jsx",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "resolveJsonModule": true,
+        "strict": true,
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "forceConsistentCasingInFileNames": true,
+        "declaration": true,
+        "declarationMap": true,
+        "sourceMap": true,
+        "paths": {
+            "@adgate/ui": [
+                "packages/ui/src"
+            ],
+            "@adgate/auth": [
+                "packages/auth/src"
+            ],
+            "@adgate/api-client": [
+                "packages/api-client/src"
+            ],
+            "@adgate/types": [
+                "packages/types/src"
+            ]
+        }
+    }
+}

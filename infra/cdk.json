@@ -1,0 +1,11 @@
+{
+    "app": "npx ts-node --prefer-ts-exts bin/infra.ts",
+    "context": {
+        "env": "prod",
+        "database_url": "postgresql://...",
+        "auth0_domain": "YOUR_DOMAIN.auth0.com",
+        "auth0_client_id": "...",
+        "stripe_secret_key": "sk_live_...",
+        "stripe_webhook_secret": "whsec_..."
+    }
+}

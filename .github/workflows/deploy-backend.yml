@@ -1,0 +1,39 @@
+name: Deploy Backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: pnpm/action-setup@v2
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 18
+          cache: 'pnpm'
+
+      - uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: arn:aws:iam::ACCOUNT:role/GitHubActionsRole
+          aws-region: us-east-1
+
+      - name: Build and package Lambda functions
+        run: |
+          cd backend
+          pnpm install --frozen-lockfile
+          pnpm run build
+          pnpm run package
+
+      - name: Deploy to Lambda
+        run: |
+          for func in functions/*/; do
+            func_name=$(basename "$func")
+            aws lambda update-function-code \
+              --function-name adgate-$func_name \
+              --zip-file fileb://dist/$func_name.zip
+          done

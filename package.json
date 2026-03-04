@@ -1,0 +1,35 @@
+{
+    "name": "adgate",
+    "version": "0.1.0",
+    "private": true,
+    "packageManager": "pnpm@8.0.0",
+    "scripts": {
+        "dev": "turbo run dev --parallel",
+        "build": "turbo run build",
+        "build:frontend": "turbo run build --filter='@adgate/scan @adgate/dashboard @adgate/advertise'",
+        "build:backend": "turbo run build --filter='@adgate/backend'",
+        "lint": "turbo run lint",
+        "type-check": "turbo run type-check",
+        "test": "turbo run test",
+        "clean": "turbo run clean && rm -rf node_modules",
+        "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
+        "cdk:synth": "cd infra && cdk synth",
+        "cdk:deploy": "cd infra && cdk deploy"
+    },
+    "devDependencies": {
+        "@typescript-eslint/eslint-plugin": "^6.0.0",
+        "@typescript-eslint/parser": "^6.0.0",
+        "eslint": "^8.50.0",
+        "prettier": "^3.0.0",
+        "turbo": "^1.10.0",
+        "typescript": "^5.2.0"
+    },
+    "workspaces": {
+        "packages": [
+            "apps/*",
+            "packages/*",
+            "backend",
+            "infra"
+        ]
+    }
+}
