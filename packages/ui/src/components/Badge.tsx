@@ -1,38 +1,36 @@
-import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "../lib/utils";
+import * as React from 'react';
+import { cn } from '../utils';
 
-const badgeVariants = cva(
-    "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-    {
-        variants: {
-            variant: {
-                success: "border-transparent bg-success-bg text-success",
-                warning: "border-transparent bg-warning-bg text-warning",
-                error: "border-transparent bg-error-bg text-error",
-                info: "border-transparent bg-info-bg text-info",
-                neutral: "border-transparent bg-gray-100 text-gray-700",
-            },
-            size: {
-                sm: "px-2 py-0.5 text-xs",
-                md: "px-2.5 py-1 text-sm",
-            },
-        },
-        defaultVariants: {
-            variant: "neutral",
-            size: "sm",
-        },
-    }
-);
-
-export interface BadgeProps
-    extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> { }
-
-function Badge({ className, variant, size, ...props }: BadgeProps) {
-    return (
-        <div className={cn(badgeVariants({ variant, size }), className)} {...props} />
-    );
+export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+    variant?: 'success' | 'warning' | 'error' | 'info' | 'neutral';
+    size?: 'sm' | 'md';
 }
 
-export { Badge, badgeVariants };
+export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
+    ({ className, variant = 'neutral', size = 'sm', children, ...props }, ref) => {
+        return (
+            <span
+                ref={ref}
+                className={cn(
+                    'inline-flex items-center justify-center font-medium rounded-full',
+                    {
+                        'px-2 py-0.5 text-xs': size === 'sm',
+                        'px-2.5 py-1 text-sm': size === 'md',
+                    },
+                    {
+                        'bg-emerald-100 text-emerald-800': variant === 'success',
+                        'bg-amber-100 text-amber-800': variant === 'warning',
+                        'bg-red-100 text-red-800': variant === 'error',
+                        'bg-blue-100 text-blue-800': variant === 'info',
+                        'bg-gray-100 text-gray-700': variant === 'neutral',
+                    },
+                    className
+                )}
+                {...props}
+            >
+                {children}
+            </span>
+        );
+    }
+);
+Badge.displayName = 'Badge';

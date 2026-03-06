@@ -1,52 +1,16 @@
-import * as React from "react";
-import { cn } from "../lib/utils";
-import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
-import { Card, CardContent } from "./Card";
-
-export interface StatItem {
-    label: string;
-    value: string | number;
-    trend?: {
-        value: string;
-        isPositive: boolean;
-    };
-}
+import * as React from 'react';
+import { StatCard, StatCardProps } from './Card';
 
 export interface StatsRowProps {
-    stats: StatItem[];
-    className?: string;
+    stats: StatCardProps[];
 }
 
-export function StatsRow({ stats, className }: StatsRowProps) {
+export const StatsRow: React.FC<StatsRowProps> = ({ stats }) => {
     return (
-        <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4", className)}>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6">
             {stats.map((stat, i) => (
-                <Card key={i} variant="stat">
-                    <CardContent className="p-0">
-                        <p className="text-sm font-medium text-gray-500">{stat.label}</p>
-                        <div className="mt-2 flex items-baseline gap-x-2">
-                            <span className="text-3xl font-bold tracking-tight text-gray-900">
-                                {stat.value}
-                            </span>
-                            {stat.trend && (
-                                <span
-                                    className={cn(
-                                        "flex items-center text-sm font-medium",
-                                        stat.trend.isPositive ? "text-success" : "text-error"
-                                    )}
-                                >
-                                    {stat.trend.isPositive ? (
-                                        <ArrowUpIcon className="h-4 w-4 flex-shrink-0" />
-                                    ) : (
-                                        <ArrowDownIcon className="h-4 w-4 flex-shrink-0" />
-                                    )}
-                                    {stat.trend.value}
-                                </span>
-                            )}
-                        </div>
-                    </CardContent>
-                </Card>
+                <StatCard key={i} {...stat} />
             ))}
         </div>
     );
-}
+};

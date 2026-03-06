@@ -1,0 +1,4 @@
+
+> @adgate/backend@0.1.0 type-check /Users/jackfoster/adgate/backend
+> tsc --project tsconfig.json --noEmit
+

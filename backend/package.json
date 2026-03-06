@@ -1,5 +1,27 @@
 {
     "name": "@adgate/backend",
     "version": "0.1.0",
-    "private": true
+    "private": true,
+    "scripts": {
+        "build": "tsc --project tsconfig.json",
+        "dev": "echo 'Use sam local invoke or deploy to test Lambda functions'",
+        "type-check": "tsc --project tsconfig.json --noEmit",
+        "lint": "eslint 'functions/**/*.ts' 'lib/**/*.ts' 'middleware/**/*.ts'"
+    },
+    "dependencies": {
+        "@adgate/types": "workspace:*",
+        "@aws-sdk/client-dynamodb": "^3.540.0",
+        "@aws-sdk/client-ssm": "^3.540.0",
+        "@aws-sdk/lib-dynamodb": "^3.540.0",
+        "@neondatabase/serverless": "^0.9.3",
+        "jsonwebtoken": "^9.0.2",
+        "jwks-rsa": "^3.1.0",
+        "stripe": "^14.18.0"
+    },
+    "devDependencies": {
+        "@types/aws-lambda": "^8.10.136",
+        "@types/jsonwebtoken": "^9.0.6",
+        "@types/node": "^20",
+        "typescript": "^5.2.0"
+    }
 }
