@@ -100,20 +100,25 @@ export interface Payout {
   created_at: string;
 }
 
+export interface NativeAdCreative {
+  source: 'adgate';
+  id: string;
+  campaignId: string;
+  type: 'video' | 'image';
+  url: string;
+  durationSeconds: number;
+  headline: string;
+  destinationUrl: string;
+  ctaText: string;
+}
+
 // API response types
 export interface ScanResponse {
   restaurant: Pick<Restaurant, 'id' | 'name' | 'logo_url'>;
-  adCreative: {
-    id: string;
-    campaignId: string;
-    type: 'video' | 'image';
-    url: string;
-    durationSeconds: number;
-    headline: string;
-    destinationUrl: string;
-    ctaText: string;
-  } | null;
+  adCreative: NativeAdCreative | null;
+  programmaticConfig: ProgrammaticConfig | null;
   menuUrl: string;
+  scanSessionId: string;
 }
 
 export interface AnalyticsOverview {
@@ -139,6 +144,42 @@ export interface CampaignStats {
 export interface Auth0CustomClaims {
   'https://adgate.io/role': 'restaurant' | 'advertiser';
   'https://adgate.io/entity_id': string; // restaurant_id or advertiser_id
+}
+
+export type AdNetworkId = 'adgate' | 'google' | 'meta' | 'amazon';
+
+export interface NetworkOption {
+  id: AdNetworkId;
+  name: string;
+  logoUrl: string;
+  description: string;
+  cpmRange: string;
+  estimatedMonthlyCents: number;
+  estimatedMonthlyMinCents: number;
+  estimatedMonthlyMaxCents: number;
+  enabled: boolean;
+  priority: number;
+  locked: boolean;
+}
+
+export interface ProgrammaticConfig {
+  source: 'google' | 'meta' | 'amazon';
+  googleImaAdTagUrl?: string;
+  metaPlacementId?: string;
+  amazonPublisherId?: string;
+  amazonAdSlotId?: string;
+  estimatedCpmCents: number;
+}
+
+export interface ProgrammaticImpression {
+  id: string;
+  qrCodeId: string;
+  restaurantId: string;
+  network: 'google' | 'meta' | 'amazon';
+  estimatedCpmCents: number;
+  revenueCents: number | null;
+  completed: boolean;
+  createdAt: string;
 }
 
 // API error shape

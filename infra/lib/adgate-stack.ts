@@ -120,6 +120,8 @@ export class AdGateStack extends cdk.Stack {
 
         const restProfileFn = createLambda('RestProfileFn', '../backend/functions/restaurants/handlers/get-profile.ts');
         const restAnalyticsFn = createLambda('RestAnalyticsFn', '../backend/functions/restaurants/handlers/analytics.ts');
+        const restGetNetworksFn = createLambda('RestGetNetworksFn', '../backend/functions/restaurants/handlers/networks-get.ts');
+        const restPutNetworksFn = createLambda('RestPutNetworksFn', '../backend/functions/restaurants/handlers/networks-put.ts');
 
         const qrListFn = createLambda('QrListFn', '../backend/functions/qr-codes/handlers/list.ts');
         const qrCreateFn = createLambda('QrCreateFn', '../backend/functions/qr-codes/handlers/create.ts');
@@ -162,6 +164,8 @@ export class AdGateStack extends cdk.Stack {
         };
 
         addAuthRoute('/restaurants/me', [apigwv2.HttpMethod.GET], restProfileFn);
+        addAuthRoute('/restaurants/me/networks', [apigwv2.HttpMethod.GET], restGetNetworksFn);
+        addAuthRoute('/restaurants/me/networks', [apigwv2.HttpMethod.PUT], restPutNetworksFn);
         addAuthRoute('/analytics/overview', [apigwv2.HttpMethod.GET], restAnalyticsFn);
         addAuthRoute('/qr-codes', [apigwv2.HttpMethod.GET], qrListFn);
         addAuthRoute('/qr-codes', [apigwv2.HttpMethod.POST], qrCreateFn);

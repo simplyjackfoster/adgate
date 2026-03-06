@@ -24,7 +24,7 @@ export default function ScanPage({ code }: { code: string }) {
         return <ErrorState message={error || 'QR code not found'} />;
     }
 
-    if (!data.adCreative) {
+    if (!data.adCreative && !data.programmaticConfig) {
         // No ad assigned; redirect immediately
         window.location.replace(data.menuUrl);
         return null;
@@ -49,6 +49,7 @@ export default function ScanPage({ code }: { code: string }) {
             <main>
                 <AdInterstitial
                     creative={data.adCreative}
+                    programmaticConfig={data.programmaticConfig}
                     restaurant={data.restaurant}
                     onComplete={handleComplete}
                     onSkip={handleSkip}

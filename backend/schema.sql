@@ -22,7 +22,9 @@ CREATE TABLE restaurants (
     cuisine_type  TEXT,
     status        TEXT        NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive','suspended')),
     created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    enabled_networks TEXT[]      NOT NULL DEFAULT ARRAY['adgate'],
+    network_priority TEXT[]      NOT NULL DEFAULT ARRAY['adgate','google','meta','amazon']
 );
 
 CREATE TABLE qr_codes (
@@ -145,3 +147,19 @@ CREATE INDEX idx_campaigns_advertiser   ON campaigns(advertiser_id);
 CREATE INDEX idx_impressions_campaign   ON impressions(campaign_id);
 CREATE INDEX idx_impressions_restaurant ON impressions(restaurant_id);
 CREATE INDEX idx_impressions_timestamp  ON impressions(timestamp DESC);
+
+-- -----------------------------------------------------------------------
+-- Programmatic Impressions
+-- -----------------------------------------------------------------------
+CREATE TABLE programmatic_impressions (
+  id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  qr_code_id          UUID        NOT NULL REFERENCES qr_codes(id),
+  restaurant_id       UUID        NOT NULL REFERENCES restaurants(id),
+  network             TEXT        NOT NULL CHECK (network IN ('google','meta','amazon')),
+  estimated_cpm_cents BIGINT      NOT NULL,
+  revenue_cents       BIGINT,
+  completed           BOOLEAN     NOT NULL DEFAULT false,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX prog_impressions_restaurant_created ON programmatic_impressions(restaurant_id, created_at);
