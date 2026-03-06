@@ -134,6 +134,7 @@ export class AdGateStack extends cdk.Stack {
 
         const walletTopupFn = createLambda('WalletTopupFn', '../backend/functions/wallet/handlers/topup.ts');
         const walletWebhookFn = createLambda('WalletWebhookFn', '../backend/functions/wallet/handlers/webhook.ts');
+        const reportsFn = createLambda('ReportsFn', '../backend/functions/reports/handler.ts');
 
         // API Routes
         httpApi.addRoutes({
@@ -173,6 +174,7 @@ export class AdGateStack extends cdk.Stack {
         addAuthRoute('/campaigns', [apigwv2.HttpMethod.POST], campCreateFn);
         addAuthRoute('/creatives/upload-url', [apigwv2.HttpMethod.GET], creativesPresignFn);
         addAuthRoute('/wallet/topup', [apigwv2.HttpMethod.POST], walletTopupFn);
+        addAuthRoute('/reports', [apigwv2.HttpMethod.GET], reportsFn);
 
         // 5. Cron Jobs
         const payoutFn = createLambda('PayoutFn', '../backend/functions/payout/handler.ts');

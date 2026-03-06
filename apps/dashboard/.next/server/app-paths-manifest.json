@@ -1,3 +1,9 @@
 {
-  "/page": "app/page.js"
+  "/_not-found": "app/_not-found.js",
+  "/earnings/page": "app/earnings/page.js",
+  "/page": "app/page.js",
+  "/analytics/page": "app/analytics/page.js",
+  "/settings/page": "app/settings/page.js",
+  "/qr-codes/page": "app/qr-codes/page.js",
+  "/ad-networks/page": "app/ad-networks/page.js"
 }

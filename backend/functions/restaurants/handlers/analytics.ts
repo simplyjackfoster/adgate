@@ -1,4 +1,5 @@
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
+import { REVENUE_SHARE_RESTAURANT } from '../../../lib/constants';
 import { getDb } from '../../../lib/db';
 import { ok, badRequest, serverError } from '../../../lib/response';
 
@@ -23,7 +24,7 @@ export async function handler(event: APIGatewayProxyEventV2) {
             SELECT
               DATE(created_at) as date,
               COUNT(*) as impressions,
-              SUM(CASE WHEN completed THEN cpm_cents / 1000.0 * 0.30 ELSE 0 END) as restaurant_revenue_cents,
+              SUM(CASE WHEN completed THEN cpm_cents / 1000.0 ELSE 0 END) as gross_revenue_cents,
               source
             FROM (
               -- Native impressions
@@ -43,7 +44,7 @@ export async function handler(event: APIGatewayProxyEventV2) {
             WHERE created_at >= NOW() - CAST(${periodDays + ' days'} AS INTERVAL)
             GROUP BY DATE(created_at), source
             ORDER BY date ASC
-        `) as unknown as { date: string; impressions: string; restaurant_revenue_cents: string; source: string }[];
+        `) as unknown as { date: string; impressions: string; gross_revenue_cents: string; source: string }[];
 
         let totalScans = 0;
         let revenueEarnedCents = 0;
@@ -53,7 +54,7 @@ export async function handler(event: APIGatewayProxyEventV2) {
         for (const row of revenueRows) {
             const dateStr = new Date(row.date).toISOString().split('T')[0];
             const impressions = Number(row.impressions) || 0;
-            const rev = Math.round(Number(row.restaurant_revenue_cents) || 0);
+            const rev = Math.round((Number(row.gross_revenue_cents) || 0) * REVENUE_SHARE_RESTAURANT);
 
             totalScans += impressions;
             revenueEarnedCents += rev;

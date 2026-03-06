@@ -1,1 +1,9 @@
-{}
+{
+  "/_not-found": "app/_not-found.js",
+  "/campaigns/page": "app/campaigns/page.js",
+  "/reports/page": "app/reports/page.js",
+  "/page": "app/page.js",
+  "/campaigns/new/page": "app/campaigns/new/page.js",
+  "/creatives/page": "app/creatives/page.js",
+  "/wallet/page": "app/wallet/page.js"
+}

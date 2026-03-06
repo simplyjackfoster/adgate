@@ -3,19 +3,21 @@ import { getDb } from '../../../lib/db';
 import { getConfig } from '../../../lib/ssm';
 import { ok, badRequest, serverError } from '../../../lib/response';
 import Stripe from 'stripe';
+import type { AuthorizerContext } from '../../../lib/types';
 
 const db = getDb();
 
 export async function handler(event: APIGatewayProxyEventV2) {
     try {
-        const auth0Sub = (event.requestContext as unknown as { authorizer: { jwt: { claims: { sub: string } } } })?.authorizer?.jwt?.claims?.sub;
+        const authorizer = (event.requestContext as any).authorizer as AuthorizerContext;
+        const auth0Sub = authorizer.jwt.claims.sub;
         if (!auth0Sub) return serverError(new Error('Missing auth sub'));
 
         const body = JSON.parse(event.body ?? '{}');
         const { amountCents } = body;
         if (!amountCents || amountCents < 5000) return badRequest('Minimum topup is $50.00');
 
-        const advertiserRows = (await db`SELECT id FROM advertisers WHERE auth0_user_id = ${auth0Sub}`) as unknown as { id: string }[];
+        const advertiserRows = await db`SELECT id FROM advertisers WHERE auth0_user_id = ${auth0Sub}` as { id: string }[];
         if (!advertiserRows.length) {
             return badRequest('Advertiser not found');
         }

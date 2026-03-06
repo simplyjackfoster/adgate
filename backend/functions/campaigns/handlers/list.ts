@@ -1,16 +1,19 @@
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { getDb } from '../../../lib/db';
 import { ok, serverError } from '../../../lib/response';
+import type { Campaign } from '@adgate/types';
+import type { AuthorizerContext } from '../../../lib/types';
 
 const db = getDb();
 
 export async function handler(event: APIGatewayProxyEventV2) {
     try {
-        const auth0Sub = (event.requestContext?.authorizer as any)?.jwt?.claims?.sub;
+        const authorizer = (event.requestContext as any).authorizer as AuthorizerContext;
+        const auth0Sub = authorizer.jwt.claims.sub;
         if (!auth0Sub) return serverError(new Error('Missing auth sub'));
 
         // Authenticated advertiser
-        const advRows = await db`SELECT id FROM advertisers WHERE owner_id = ${auth0Sub}`;
+        const advRows = await db`SELECT id FROM advertisers WHERE owner_id = ${auth0Sub}` as { id: string }[];
         if (!advRows.length) return ok([]);
         const advertiserId = advRows[0].id;
 
@@ -25,7 +28,7 @@ export async function handler(event: APIGatewayProxyEventV2) {
       FROM campaigns c
       WHERE c.advertiser_id = ${advertiserId}
       ORDER BY c.created_at DESC
-    `;
+    ` as (Campaign & { impressions: string | number; clicks: string | number; ctr: number; spentCents: number; cpm: number })[];
 
         // Map to include a `stats` object as defined by CampaignWithStats
         const mapped = campaigns.map((c) => ({

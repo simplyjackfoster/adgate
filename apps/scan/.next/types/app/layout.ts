@@ -1,4 +1,4 @@
-// File: /Users/jackfoster/.gemini/antigravity/scratch/adgate/apps/scan/app/layout.tsx
+// File: /Users/jackfoster/adgate/apps/scan/app/layout.tsx
 import * as entry from '../../../app/layout.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

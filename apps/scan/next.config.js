@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    transpilePackages: ["@adgate/ui"],
+    transpilePackages: ["@adgate/ui", "@adgate/api-client", "@adgate/types"],
     output: "export",
 };
 

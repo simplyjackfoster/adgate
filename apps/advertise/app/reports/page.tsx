@@ -3,31 +3,45 @@
 import * as React from "react";
 import { Card, CardContent, Button, Select, DataTable } from "@adgate/ui";
 import { Download, Calendar, Filter } from "lucide-react";
-
-const reportsData = [
-    { id: 1, date: "2026-06-15", campaign: "Summer Promo", impressions: 520, clicks: 24, ctr: "4.6%", spend: "$4.05", cpm: "$7.78" },
-    { id: 2, date: "2026-06-15", campaign: "Local Lunch", impressions: 410, clicks: 15, ctr: "3.6%", spend: "$2.95", cpm: "$7.20" },
-    { id: 3, date: "2026-06-14", campaign: "Summer Promo", impressions: 490, clicks: 21, ctr: "4.2%", spend: "$3.82", cpm: "$7.80" },
-    { id: 4, date: "2026-06-14", campaign: "Local Lunch", impressions: 380, clicks: 12, ctr: "3.1%", spend: "$2.75", cpm: "$7.23" },
-    { id: 5, date: "2026-06-13", campaign: "Summer Promo", impressions: 550, clicks: 30, ctr: "5.4%", spend: "$4.29", cpm: "$7.80" },
-    { id: 6, date: "2026-06-13", campaign: "Local Lunch", impressions: 450, clicks: 20, ctr: "4.4%", spend: "$3.24", cpm: "$7.20" },
-    { id: 7, date: "2026-06-12", campaign: "Summer Promo", impressions: 600, clicks: 32, ctr: "5.3%", spend: "$4.68", cpm: "$7.80" },
-];
+import { getReport, type ReportRow } from "@adgate/api-client";
 
 export default function ReportsPage() {
+    const [reportsData, setReportsData] = React.useState<ReportRow[]>([]);
+    const [isLoading, setIsLoading] = React.useState<boolean>(true);
+
+    const from = "2026-06-01";
+    const to = "2026-06-15";
+
+    React.useEffect(() => {
+        getReport({ from, to, format: 'json' })
+            .then(res => setReportsData(res as ReportRow[]))
+            .catch(console.error)
+            .finally(() => setIsLoading(false));
+    }, []);
+
     const columns = [
         { header: "Date", key: "date", cell: (item: any) => <span className="text-gray-500 font-mono text-xs">{item.date}</span>, sortable: true },
-        { header: "Campaign", key: "campaign", cell: (item: any) => <span className="font-medium text-gray-900">{item.campaign}</span>, sortable: true },
+        { header: "Campaign", key: "campaignName", cell: (item: any) => <span className="font-medium text-gray-900">{item.campaignName}</span>, sortable: true },
         { header: "Impressions", key: "impressions", cell: (item: any) => <span className="text-gray-900">{item.impressions}</span>, sortable: true },
-        { header: "Interactions (Clicks)", key: "clicks", cell: (item: any) => <span className="text-gray-900">{item.clicks}</span>, sortable: true },
-        { header: "CTR", key: "ctr", cell: (item: any) => <span className="text-brand-blue font-medium">{item.ctr}</span>, sortable: true },
-        { header: "Spend", key: "spend", cell: (item: any) => <span className="text-gray-900 font-medium">{item.spend}</span>, sortable: true },
-        { header: "CPM", key: "cpm", cell: (item: any) => <span className="text-gray-500 text-sm">{item.cpm}</span>, sortable: true },
+        { header: "Completed", key: "completedImpressions", cell: (item: any) => <span className="text-gray-900">{item.completedImpressions}</span>, sortable: true },
+        { header: "Completion Rate", key: "completionRatePct", cell: (item: any) => <span className="text-brand-blue font-medium">{item.completionRatePct}%</span>, sortable: true },
+        { header: "Spend", key: "spendFormatted", cell: (item: any) => <span className="text-gray-900 font-medium">{item.spendFormatted}</span>, sortable: true },
     ];
 
-    const handleExportCSV = () => {
-        // In a real app, convert data to CSV string and download blob
-        alert("Exporting CSV...");
+    const handleExportCSV = async () => {
+        try {
+            const blob = await getReport({ from, to, format: 'csv' }) as Blob;
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `adgate-report-${from}-${to}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        } catch (err) {
+            console.error("Export failed", err);
+        }
     };
 
     return (
@@ -69,8 +83,7 @@ export default function ReportsPage() {
                     <DataTable
                         data={reportsData}
                         columns={columns}
-                        pagination={{ currentPage: 1, totalPages: 5, onPageChange: () => { } }}
-                        sortState={{ columnKey: "date", direction: "desc", onSort: () => { } }}
+                        isLoading={isLoading}
                     />
                 </CardContent>
             </Card>

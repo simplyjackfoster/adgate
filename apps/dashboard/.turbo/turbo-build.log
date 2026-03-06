@@ -1,0 +1,27 @@
+
+> @adgate/dashboard@0.1.0 build /Users/jackfoster/adgate/apps/dashboard
+> next build
+
+   ▲ Next.js 14.1.4
+
+   Creating an optimized production build ...
+Failed to compile.
+
+./app/ad-networks/page.tsx
+Module not found: Can't resolve '@adgate/auth'
+
+https://nextjs.org/docs/messages/module-not-found
+
+./app/analytics/page.tsx
+Module not found: Can't resolve '@adgate/auth'
+
+https://nextjs.org/docs/messages/module-not-found
+
+./app/earnings/page.tsx
+Module not found: Can't resolve '@adgate/auth'
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+> Build failed because of webpack errors
+ ELIFECYCLE  Command failed with exit code 1.

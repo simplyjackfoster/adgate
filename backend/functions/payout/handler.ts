@@ -1,6 +1,7 @@
 import { getDb } from '../../lib/db';
 import { getConfig } from '../../lib/ssm';
 import Stripe from 'stripe';
+import { REVENUE_SHARE_RESTAURANT } from '../../lib/constants';
 
 const db = getDb();
 
@@ -23,8 +24,8 @@ export async function handler() {
         for (const r of activeRestaurants) {
             const stats = (await db`
                 SELECT
-                    SUM(CASE WHEN source = 'adgate' THEN cpm_cents / 1000.0 * 0.30 ELSE 0 END) as native_rev,
-                    SUM(CASE WHEN source != 'adgate' THEN programmatic_revenue_cents * 0.30 ELSE 0 END) as prog_rev
+                    SUM(CASE WHEN source = 'adgate' THEN cpm_cents / 1000.0 ELSE 0 END) as gross_native_rev,
+                    SUM(CASE WHEN source != 'adgate' THEN programmatic_revenue_cents ELSE 0 END) as gross_prog_rev
                 FROM (
                     -- Native
                     SELECT c.cost_per_impression_cents as cpm_cents, 0 as programmatic_revenue_cents, 'adgate' as source
@@ -46,10 +47,10 @@ export async function handler() {
                       AND pi.created_at >= ${lastMonthStart.toISOString()}
                       AND pi.created_at < ${currentMonthStart.toISOString()}
                 ) combined
-            `) as unknown as { native_rev: string, prog_rev: string }[];
+            `) as unknown as { gross_native_rev: string, gross_prog_rev: string }[];
 
-            const nativeRev = Math.round(Number(stats[0]?.native_rev) || 0);
-            const progRev = Math.round(Number(stats[0]?.prog_rev) || 0);
+            const nativeRev = Math.round((Number(stats[0]?.gross_native_rev) || 0) * REVENUE_SHARE_RESTAURANT);
+            const progRev = Math.round((Number(stats[0]?.gross_prog_rev) || 0) * REVENUE_SHARE_RESTAURANT);
             const totalPayoutCents = nativeRev + progRev;
 
             if (totalPayoutCents >= 100) { // $1.00 minimum

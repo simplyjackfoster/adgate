@@ -1,0 +1,4 @@
+
+> @adgate/backend@0.1.0 build /Users/jackfoster/adgate/backend
+> tsc --project tsconfig.json
+
